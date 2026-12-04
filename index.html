@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Le tirage de l'Avent – La Buona Tavola</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --vert:#0f3b2e; --vert2:#14513f; --rouge:#b3202a; --or:#d9a441; --creme:#fbf5e9; --encre:#1d1d1b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family: Georgia, "Times New Roman", serif;
+    background: radial-gradient(ellipse at top, var(--vert2), var(--vert) 70%);
+    color:var(--creme); min-height:100%; overflow-x:hidden;
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .flocons{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .flocon{position:absolute;top:-10px;color:#fff;opacity:.7;animation:tombe linear infinite}
+  @keyframes tombe{to{transform:translateY(110vh) rotate(360deg)}}
+  .bande{width:100%;height:10px;background:repeating-linear-gradient(90deg,var(--vert) 0 22px,var(--creme) 22px 44px,var(--rouge) 44px 66px);position:relative;z-index:1}
+  main{position:relative;z-index:1;width:100%;max-width:440px;padding:28px 22px 40px;text-align:center;flex:1;display:flex;flex-direction:column}
+  .logo{letter-spacing:.25em;font-size:.78rem;text-transform:uppercase;color:var(--or)}
+  h1{font-size:2rem;line-height:1.1;margin:10px 0 6px;font-weight:normal}
+  h1 em{color:var(--or);font-style:italic}
+  .date{font-size:.95rem;opacity:.85}
+  .lot{margin:22px auto 0;background:rgba(255,255,255,.07);border:1px solid rgba(217,164,65,.5);border-radius:14px;padding:14px 16px}
+  .lot small{display:block;text-transform:uppercase;letter-spacing:.15em;font-size:.7rem;color:var(--or);margin-bottom:4px}
+  .lot b{font-size:1.15rem;font-weight:normal}
+  .scene{margin:30px auto 18px;height:190px;display:flex;align-items:center;justify-content:center}
+  .cadeau{width:150px;height:150px;position:relative;cursor:pointer}
+  .cadeau .boite{position:absolute;bottom:0;left:10px;width:130px;height:100px;background:var(--rouge);border-radius:6px;box-shadow:0 10px 25px rgba(0,0,0,.35)}
+  .cadeau .couvercle{position:absolute;bottom:96px;left:0;width:150px;height:32px;background:#c92a35;border-radius:6px;transition:transform .6s cubic-bezier(.3,1.6,.6,1)}
+  .cadeau .ruban-v{position:absolute;bottom:0;left:65px;width:20px;height:128px;background:var(--or)}
+  .cadeau .noeud{position:absolute;bottom:124px;left:50px;width:50px;height:28px}
+  .cadeau .noeud:before,.cadeau .noeud:after{content:"";position:absolute;width:26px;height:24px;border:6px solid var(--or);border-radius:50% 50% 0 50%;top:0}
+  .cadeau .noeud:before{left:-4px;transform:rotate(-20deg)}
+  .cadeau .noeud:after{right:-4px;transform:scaleX(-1) rotate(-20deg)}
+  .secoue{animation:secoue .5s infinite}
+  @keyframes secoue{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+  .ouvert .couvercle{transform:translateY(-70px) rotate(-25deg)}
+  button.go{
+    font-family:inherit;font-size:1.15rem;border:0;border-radius:999px;padding:16px 28px;width:100%;
+    background:var(--or);color:var(--encre);box-shadow:0 6px 0 #9c7426;cursor:pointer;transition:transform .1s
+  }
+  button.go:active{transform:translateY(4px);box-shadow:0 2px 0 #9c7426}
+  button.go:disabled{opacity:.6}
+  .note{font-size:.8rem;opacity:.7;margin-top:14px;line-height:1.4}
+  .resultat{display:none;animation:apparait .6s ease}
+  @keyframes apparait{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+  .carte{background:var(--creme);color:var(--encre);border-radius:18px;padding:24px 20px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+  .carte h2{font-weight:normal;font-size:1.8rem;margin-bottom:6px}
+  .gagne h2{color:var(--rouge)}
+  .carte p{line-height:1.45}
+  .code{font-family:"Courier New",monospace;font-size:1.5rem;letter-spacing:.08em;margin:16px 0 6px;padding:10px;border:2px dashed var(--rouge);border-radius:10px;background:#fff}
+  .horloge{font-family:"Courier New",monospace;font-size:1.05rem;margin-top:8px}
+  .pulse{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--rouge);margin-right:6px;animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.15}}
+  .meta{font-size:.82rem;opacity:.7;margin-top:12px}
+  .gagne .carte{border:4px solid var(--or)}
+  .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:5;animation:conf linear forwards}
+  @keyframes conf{to{transform:translateY(110vh) rotate(720deg)}}
+  footer{position:relative;z-index:1;font-size:.72rem;opacity:.6;padding:0 20px 18px;text-align:center}
+</style>
+</head>
+<body>
+<div class="flocons" id="flocons"></div>
+<div class="bande"></div>
+
+<main>
+  <div class="logo">La Buona Tavola · Caen</div>
+  <h1>Le tirage <em>de l'Avent</em></h1>
+  <div class="date" id="date"></div>
+
+  <div class="lot"><small>Le cadeau du jour</small><b id="lot">…</b></div>
+
+  <section id="ecranJeu">
+    <div class="scene"><div class="cadeau" id="cadeau">
+      <div class="boite"></div><div class="ruban-v"></div><div class="couvercle"></div><div class="noeud"></div>
+    </div></div>
+    <button class="go" id="go">Ouvrir mon cadeau 🎁</button>
+    <p class="note" id="info">Un seul essai par personne et par jour.<br>Réservé aux 50 premiers participants du jour.</p>
+  </section>
+
+  <section class="resultat" id="ecranResultat"></section>
+</main>
+
+<footer>Jeu sans engagement · règlement disponible en salle · Buon Natale !</footer>
+
+<script>
+/* ========= À RENSEIGNER =========
+   URL du déploiement Apps Script (se termine par /exec).
+   Laisser vide = mode DÉMO (tirage simulé en local, rien n'est enregistré). */
+const API_URL = "https://script.google.com/macros/s/AKfycbyozXKPDreeMfiPHopc9opp-NWV6Cc2dLLEcHR4Q39R4jZDFjJsdIoWIvFL8H01Gds20g/exec";
+/* ================================= */
+
+const DEMO = !API_URL;
+const $ = id => document.getElementById(id);
+
+// Identifiant anonyme du téléphone (évite de rejouer en rescannant)
+function deviceId(){
+  let id = null;
+  try { id = localStorage.getItem("buona_avent_id"); } catch(e){}
+  if(!id){
+    id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
+    try { localStorage.setItem("buona_avent_id", id); } catch(e){}
+  }
+  return id;
+}
+
+const jours = new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Paris"});
+$("date").textContent = jours.format(new Date()).replace(/^./, c => c.toUpperCase());
+
+// Flocons
+for(let i=0;i<22;i++){
+  const f=document.createElement("span");f.className="flocon";f.textContent="❄";
+  f.style.left=Math.random()*100+"vw";f.style.fontSize=(8+Math.random()*12)+"px";
+  f.style.animationDuration=(7+Math.random()*9)+"s";f.style.animationDelay=(-Math.random()*15)+"s";
+  $("flocons").appendChild(f);
+}
+
+async function api(action){
+  if(DEMO){
+    await new Promise(r=>setTimeout(r,600));
+    if(action==="status") return {status:"info",lot:"Mode démo — un panettone artisanal",n:12,max:50};
+    const win = Math.random()<0.3;
+    return {status:"ok",win,n:13,max:50,code:(win?"G":"P")+"-0412-13-DEMO",lot:"Mode démo — un panettone artisanal"};
+  }
+  const url = API_URL + "?action=" + action + "&d=" + encodeURIComponent(deviceId()) + "&t=" + Date.now();
+  const r = await fetch(url, {redirect:"follow"});
+  return r.json();
+}
+
+// Chargement du lot du jour (n'entraîne AUCUNE participation)
+api("status").then(s => { $("lot").textContent = s.lot || "Le cadeau du jour"; }).catch(()=>{ $("lot").textContent = "Le cadeau du jour"; });
+
+$("go").addEventListener("click", jouer);
+$("cadeau").addEventListener("click", jouer);
+let enCours=false;
+
+async function jouer(){
+  if(enCours) return; enCours=true;
+  $("go").disabled=true; $("go").textContent="Tirage en cours…";
+  $("cadeau").classList.add("secoue");
+  let res;
+  try{
+    const [r] = await Promise.all([api("play"), new Promise(r=>setTimeout(r,1800))]);
+    res = r;
+  }catch(e){
+    res = {status:"error"};
+  }
+  $("cadeau").classList.remove("secoue");
+  $("cadeau").classList.add("ouvert");
+  setTimeout(()=>afficher(res), 500);
+}
+
+function horloge(el){
+  const f = new Intl.DateTimeFormat("fr-FR",{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Europe/Paris"});
+  const tick=()=>{ el.innerHTML = '<span class="pulse"></span>' + f.format(new Date()); };
+  tick(); setInterval(tick,1000);
+}
+
+function confettis(){
+  const couleurs=["#d9a441","#b3202a","#fbf5e9","#2e8b57"];
+  for(let i=0;i<90;i++){
+    const c=document.createElement("div");c.className="confetti";
+    c.style.left=Math.random()*100+"vw";c.style.background=couleurs[i%4];
+    c.style.animationDuration=(2+Math.random()*2.5)+"s";c.style.animationDelay=(Math.random()*.8)+"s";
+    document.body.appendChild(c); setTimeout(()=>c.remove(),5000);
+  }
+}
+
+function afficher(r){
+  $("ecranJeu").style.display="none";
+  const box=$("ecranResultat"); box.style.display="block";
+  if(r.lot) $("lot").textContent=r.lot;
+  const demo = DEMO ? '<p class="meta"><b>MODE DÉMO</b> — renseignez API_URL pour le vrai tirage.</p>' : "";
+  let html="";
+
+  if(r.status==="ok" || r.status==="deja"){
+    const rappel = r.status==="deja" ? '<p class="meta">Vous avez déjà participé aujourd\'hui — voici votre résultat.</p>' : "";
+    if(r.win){
+      box.className="resultat gagne";
+      html = `<div class="carte">
+        <h2>Complimenti ! 🎉</h2>
+        <p>Vous avez gagné <b>${esc(r.lot||"le cadeau du jour")}</b>.</p>
+        <div class="code">${esc(r.code)}</div>
+        <p><b>Montrez cet écran à l'équipe</b> avant de quitter le restaurant.</p>
+        <div class="horloge" id="horloge"></div>
+        <p class="meta">Participation n°${r.n} / ${r.max}</p>${rappel}${demo}
+      </div>`;
+      if(r.status==="ok") confettis();
+    }else{
+      box.className="resultat";
+      html = `<div class="carte">
+        <h2>Pas cette fois…</h2>
+        <p>Merci d'avoir participé ! Le cadeau n'était pas dans votre paquet aujourd'hui.</p>
+        <p style="margin-top:10px">Revenez nous voir : un nouveau tirage chaque jour jusqu'au 24 décembre.</p>
+        <div class="horloge" id="horloge"></div>
+        <p class="meta">Participation n°${r.n} / ${r.max} · ${esc(r.code)}</p>${rappel}${demo}
+      </div>`;
+    }
+  }else if(r.status==="complet"){
+    html = `<div class="carte"><h2>C'est complet !</h2><p>Les ${r.max} participations du jour ont déjà été jouées. Revenez demain, un nouveau cadeau vous attend.</p></div>`;
+  }else if(r.status==="ferme"){
+    html = `<div class="carte"><h2>Le tirage est fermé</h2><p>Le jeu est ouvert uniquement pendant le service, au moment de régler l'addition.</p></div>`;
+  }else if(r.status==="hors_periode"){
+    html = `<div class="carte"><h2>Hors période</h2><p>Le tirage de l'Avent se déroule du 1er au 24 décembre.</p></div>`;
+  }else{
+    html = `<div class="carte"><h2>Oups…</h2><p>Problème de connexion. Vérifiez votre réseau puis réessayez.</p>
+      <button class="go" style="margin-top:16px" onclick="location.reload()">Réessayer</button></div>`;
+  }
+  box.innerHTML = html;
+  const h = document.getElementById("horloge"); if(h) horloge(h);
+}
+
+function esc(s){ return String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+</script>
+</body>
+</html>
